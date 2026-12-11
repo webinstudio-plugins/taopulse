@@ -1,9 +1,9 @@
-# TaoPulse — Zero-Wallet Bittensor Subnet Security Auditor, Yuma Consensus Simulator & CI Gate
+﻿# TaoPulse ??Zero-Wallet Bittensor Subnet Security Auditor, Yuma Consensus Simulator & CI Gate
 
-**2026 Bittensor Global Hackathon — Track 2: Developer Tools & Infrastructure**  
+**2026 Bittensor Global Hackathon ??Track 2: Developer Tools & Infrastructure**  
 Live Standalone Dashboard: `https://webinstudio-plugins.github.io/taopulse/`
 
-> Audit subnet decentralization, catch validator weight-copying cartels (`cosine > 0.985`), stress-test **Yuma Consensus v2 + Liquid Alpha** against adversarial exploits, and enforce GitHub Actions CI invariants — with **$0 cost, zero wallet keys, and zero external npm dependencies**.
+> Audit subnet decentralization, catch validator weight-copying cartels (`cosine > 0.985`), stress-test **Yuma Consensus v2 + Liquid Alpha** against adversarial exploits, and enforce GitHub Actions CI invariants ??with **$0 cost, zero wallet keys, and zero external npm dependencies**.
 
 ---
 
@@ -62,23 +62,28 @@ For validators $i \in \{1..V\}$ with normalized stake $S_i$ and row-normalized w
 
 ```text
 taopulse/
-├── bin/taopulse.mjs                  # Developer CLI (probe, audit, sim)
-├── src/
-│   ├── rpc-client.mjs                # Zero-wallet Substrate JSON-RPC 2.0 + SCALE decoder
-│   ├── yuma-engine.mjs               # Yuma v2 + Liquid-Alpha + 4 adversarial simulators
-│   └── ci-gate.mjs                   # GitHub Actions invariant gate evaluator
-├── docs/                             # Standalone GitHub Pages Dashboard
-│   ├── index.html
-│   ├── styles.css
-│   ├── app.js
-│   └── lib/
-│       ├── engine.mjs
-│       └── live-snapshot.mjs
-├── server.mjs                        # Zero-dependency local HTTP + API server
-├── tests/taopulse.test.mjs           # Built-in node:test verification suite
-└── .github/workflows/taopulse-ci-example.yml
+?쒋?? bin/taopulse.mjs                  # Developer CLI (probe, audit, sim)
+?쒋?? src/
+??  ?쒋?? rpc-client.mjs                # Zero-wallet Substrate JSON-RPC 2.0 + SCALE decoder
+??  ?쒋?? yuma-engine.mjs               # Yuma v2 + Liquid-Alpha + 4 adversarial simulators
+??  ?붴?? ci-gate.mjs                   # GitHub Actions invariant gate evaluator
+?쒋?? docs/                             # Standalone GitHub Pages Dashboard
+??  ?쒋?? index.html
+??  ?쒋?? styles.css
+??  ?쒋?? app.js
+??  ?붴?? lib/
+??      ?쒋?? engine.mjs
+??      ?붴?? live-snapshot.mjs
+?쒋?? server.mjs                        # Zero-dependency local HTTP + API server
+?쒋?? tests/taopulse.test.mjs           # Built-in node:test verification suite
+?붴?? .github/workflows/taopulse-ci-example.yml
 ```
 
 ## License
 
-MIT License — see [LICENSE](./LICENSE).
+MIT License ??see [LICENSE](./LICENSE).
+
+## Live Demo & Video
+- **Live Interactive Dashboard (GitHub Pages):** https://webinstudio-plugins.github.io/taopulse/
+- **Live Demo Video (YouTube):** https://youtu.be/VAN_iMV2SyM
+
