@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaoPulse — Bittensor Subnet Security & Yuma Consensus Lab</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">τ</span>
+        <div>
+          <div class="brand-title">TaoPulse <span class="badge-track">Track 2 DevTools</span></div>
+          <div class="brand-sub">Zero-Wallet Bittensor Subnet Security Auditor, Yuma Consensus Simulator &amp; CI Gate</div>
+        </div>
+      </div>
+
+      <div class="chain-bar">
+        <div class="network-switch" role="group" aria-label="Bittensor network">
+          <button type="button" class="net-btn active" data-network="finney">Finney Mainnet</button>
+          <button type="button" class="net-btn" data-network="testnet">Testnet</button>
+        </div>
+        <div class="chain-telemetry" id="chainTelemetry">
+          <span class="pill pill-live" id="chainSourceBadge">VERIFIED SNAPSHOT</span>
+          <span class="mono" id="chainBlock">Block #9,698,964</span>
+          <span class="sep">•</span>
+          <span class="mono" id="chainSubnets">137 Subnets</span>
+          <span class="sep">•</span>
+          <span class="mono" id="chainPeers">128 Peers</span>
+        </div>
+        <button type="button" class="btn-primary" id="probeRpcBtn">Probe Finney RPC</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PANEL 1: Live Finney Chain & Subnet Health Explorer -->
+    <section class="panel" aria-labelledby="panel1Title">
+      <div class="panel-head">
+        <div>
+          <h2 id="panel1Title">1. Live Finney Chain &amp; Subnet Health Explorer</h2>
+          <p class="panel-desc" id="chainMetaLine">Chain: Bittensor (node-subtensor v502) • Zero-wallet JSON-RPC 2.0 telemetry</p>
+        </div>
+        <div class="subnet-tabs" id="subnetTabs" role="tablist" aria-label="Audited Subnets">
+          <button type="button" class="tab-btn active" data-netuid="1">SN1 Apex</button>
+          <button type="button" class="tab-btn" data-netuid="8">SN8 Taoshi</button>
+          <button type="button" class="tab-btn" data-netuid="19">SN19 Vision</button>
+          <button type="button" class="tab-btn" data-netuid="64">SN64 Chutes</button>
+          <button type="button" class="tab-btn" data-netuid="999">SN999 Staging</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <article class="kpi-card">
+          <div class="kpi-label">Stake Gini</div>
+          <div class="kpi-value mono" id="kpiGini">—</div>
+          <div class="kpi-foot" id="kpiGiniNote">0 = uniform, 1 = monopoly</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Nakamoto (51%)</div>
+          <div class="kpi-value mono" id="kpiNakamoto">—</div>
+          <div class="kpi-foot">Validators controlling &ge;51% stake</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Mean Validator vTrust</div>
+          <div class="kpi-value mono" id="kpiVtrust">—</div>
+          <div class="kpi-foot" id="kpiVtrustMin">Min vTrust: —</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Weight-Copy Alerts</div>
+          <div class="kpi-value mono" id="kpiCopyAlerts">—</div>
+          <div class="kpi-foot" id="kpiCopyStake">Copier stake: —</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Dereg Cliff &amp; Axons</div>
+          <div class="kpi-value mono" id="kpiCliff">—</div>
+          <div class="kpi-foot" id="kpiAxonHygiene">Dup: — | Dead: —</div>
+        </article>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>UID</th>
+              <th>Validator</th>
+              <th class="num">Stake Share</th>
+              <th class="num">vTrust</th>
+              <th class="num">Dividend Share</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="validatorTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 2: Validator Weight-Copying Similarity Heatmap -->
+    <section class="panel" aria-labelledby="panel2Title">
+      <div class="panel-head">
+        <div>
+          <h2 id="panel2Title">2. Validator Weight-Copying Similarity Heatmap</h2>
+          <p class="panel-desc">Pairwise cosine similarity across validator weight vectors. Threshold <code>&gt; 0.985</code> flags mirrored scoring.</p>
+        </div>
+        <span class="pill" id="heatmapAlertCount">0 Cartel Pairs</span>
+      </div>
+
+      <div class="heatmap-layout">
+        <div class="heatmap-box">
+          <svg id="heatmapSvg" viewBox="0 0 360 360" class="heatmap-svg" role="img" aria-label="Validator weight cosine similarity matrix"></svg>
+          <div class="heatmap-legend">
+            <span>0.75 Diverse</span>
+            <div class="legend-bar"></div>
+            <span>1.00 Mirrored (&gt;0.985)</span>
+          </div>
+        </div>
+        <div class="pair-inspector" id="pairInspector">
+          <div class="inspector-title">Pairwise Vector Inspector</div>
+          <div class="inspector-body" id="inspectorBody">
+            Click any cell in the 8&times;8 cosine matrix to inspect validator overlap, combined stake share, and mirroring risk.
+          </div>
+          <div class="alert-list" id="similarityAlertsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: Interactive Yuma Consensus Adversarial Lab -->
+    <section class="panel" aria-labelledby="panel3Title">
+      <div class="panel-head">
+        <div>
+          <h2 id="panel3Title">3. Yuma Consensus Adversarial Lab</h2>
+          <p class="panel-desc">20-epoch Yuma v2 + Liquid-Alpha EMA replay quantifying dividend theft &amp; κ-clipping bounds.</p>
+        </div>
+        <span class="pill" id="simVerdictBadge">MITIGATED</span>
+      </div>
+
+      <div class="sim-controls">
+        <div class="control-group">
+          <label for="attackSelect">Attack Vector</label>
+          <select id="attackSelect">
+            <option value="weight-copy" selected>Weight-Copying Cartel</option>
+            <option value="sybil">Sybil Miner Split (3× UIDs)</option>
+            <option value="collusion">Validator Collusion (κ Bypass)</option>
+            <option value="baseline">Baseline Honest Subnet</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Liquid Alpha Defense</label>
+          <button type="button" id="liquidAlphaBtn" class="toggle-btn on" aria-pressed="true">Liquid Alpha: ON</button>
+        </div>
+
+        <div class="control-group">
+          <label for="kappaSlider">Clipping κ: <strong class="mono" id="kappaVal">0.50</strong></label>
+          <input type="range" id="kappaSlider" min="0.30" max="0.70" step="0.05" value="0.50" />
+        </div>
+
+        <div class="control-group">
+          <label for="copierStakeSlider">Attacker Stake: <strong class="mono" id="copierStakeVal">25%</strong></label>
+          <input type="range" id="copierStakeSlider" min="10" max="45" step="5" value="25" />
+        </div>
+      </div>
+
+      <div class="verdict-banner" id="simSummaryBanner">
+        Loading 20-epoch Yuma simulation...
+      </div>
+
+      <div class="chart-wrap">
+        <svg id="simChartSvg" viewBox="0 0 640 220" class="chart-svg" role="img" aria-label="20-epoch Yuma Consensus convergence chart"></svg>
+        <div class="chart-legend">
+          <span><i class="dot dot-emerald"></i>Honest Validator Dividends (%)</span>
+          <span><i class="dot dot-crimson"></i>Attacker / Copier Dividends (%)</span>
+          <span><i class="dot dot-cyan"></i>Target Miner Incentive (%)</span>
+        </div>
+      </div>
+
+      <div class="sim-metrics-strip">
+        <div><span class="muted">Final Honest Div:</span> <strong class="mono" id="simHonestDiv">—</strong></div>
+        <div><span class="muted">Final Attacker Div:</span> <strong class="mono" id="simAttackerDiv">—</strong></div>
+        <div><span class="muted">Attacker vTrust:</span> <strong class="mono" id="simAttackerVtrust">—</strong></div>
+        <div><span class="muted">Conservation ΣI / ΣD:</span> <strong class="mono" id="simConservation">—</strong></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: CI Gate Policy Checker & Exportable Report -->
+    <section class="panel" aria-labelledby="panel4Title">
+      <div class="panel-head">
+        <div>
+          <h2 id="panel4Title">4. CI Gate Policy Checker (<code>taopulse audit</code>)</h2>
+          <p class="panel-desc">Deterministic PR invariant checks returning exit code <code>0</code> (PASS) or <code>1</code> (FAIL).</p>
+        </div>
+        <span class="pill" id="ciOverallBadge">PASS (exit 0)</span>
+      </div>
+
+      <div class="ci-list" id="ciChecklist"></div>
+
+      <div class="ci-actions">
+        <button type="button" class="btn-secondary" id="copyYamlBtn">Copy GitHub Action YAML</button>
+        <button type="button" class="btn-secondary" id="exportJsonBtn">Export Audit JSON</button>
+        <span class="action-toast mono" id="actionToast" aria-live="polite"></span>
+      </div>
+
+      <pre class="cli-preview mono" id="cliPreview">npx taopulse audit --netuid 1</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>TaoPulse v1.0.0 • MIT License • Zero-Wallet Substrate RPC (<code>entrypoint-finney.opentensor.ai:443</code>)</span>
+    <span class="mono" id="footerTimestamp">Verified Finney Block #9,698,964</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+name: TaoPulse Subnet Invariant Gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  taopulse-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Probe Finney RPC Telemetry
+        run: node bin/taopulse.mjs probe --network finney
+      - name: Run TaoPulse Unit & Conservation Tests
+        run: node --test tests/*.test.mjs
+      - name: Enforce Subnet Security Invariants (SN1)
+        run: node bin/taopulse.mjs audit --netuid 1
+      - name: Simulate Weight-Copy Attack Defense
+        run: node bin/taopulse.mjs sim --attack weight-copy --liquid-alpha on --kappa 0.5

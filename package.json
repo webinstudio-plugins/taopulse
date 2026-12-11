@@ -1,0 +1,29 @@
+{
+  "name": "taopulse",
+  "version": "1.0.0",
+  "description": "Zero-wallet Bittensor Subnet Security Auditor, Yuma Consensus Adversarial Simulator & CI Invariant Gate",
+  "type": "module",
+  "bin": {
+    "taopulse": "./bin/taopulse.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "probe": "node bin/taopulse.mjs probe",
+    "audit": "node bin/taopulse.mjs audit --netuid 1",
+    "sim": "node bin/taopulse.mjs sim --attack weight-copy --liquid-alpha on"
+  },
+  "keywords": [
+    "bittensor",
+    "tao",
+    "yuma-consensus",
+    "liquid-alpha",
+    "subnet-security",
+    "substrate-rpc",
+    "devtools"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
