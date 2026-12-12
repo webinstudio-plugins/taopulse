@@ -1,7 +1,7 @@
-# TaoPulse 2.0
+# TaoPulse v2.0
 
 [![TaoPulse CI](https://github.com/webinstudio-plugins/taopulse/actions/workflows/ci.yml/badge.svg)](https://github.com/webinstudio-plugins/taopulse/actions/workflows/ci.yml)
-[**Open the dashboard**](https://webinstudio-plugins.github.io/taopulse/) · [Yuma lab](https://webinstudio-plugins.github.io/taopulse/#lab) · [Forensics](https://webinstudio-plugins.github.io/taopulse/#forensics) · [CI gate](https://webinstudio-plugins.github.io/taopulse/#gate)
+[**Open the dashboard**](https://webinstudio-plugins.github.io/taopulse/) · [Yuma lab](https://webinstudio-plugins.github.io/taopulse/#lab) · [Forensics](https://webinstudio-plugins.github.io/taopulse/#forensics) · [CI gate](https://webinstudio-plugins.github.io/taopulse/#gate) · [Verification report](codex_taopulse_v2_report.md)
 
 Probe Bittensor, inspect a scoring topology and turn a policy violation into a failing pull request check. TaoPulse runs on **Node.js 22+** with no runtime npm packages, wallet, keys, TAO, paid API or GPU. The static dashboard computes reports in your browser.
 
