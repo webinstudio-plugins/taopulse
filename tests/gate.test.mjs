@@ -174,6 +174,22 @@ for (const r of [pass, fail, evaluateSimulationGate(), evaluateSimulationGate({ 
     assert.equal(checksum, createHash('sha256').update(canonicalJson(body)).digest('hex'));
   });
 }
+test('replay summaries separate a shorter exposure window from a benefit on matched submissions', async () => {
+  const delayed = await createPacket(evaluateSimulationGate({ attack: 'dead-axon-zombie' }));
+  const control = await createPacket(evaluateSimulationGate({ attack: 'weight-copy' }));
+  for (const format of ['text', 'markdown']) {
+    const summary = formatReport(delayed, format);
+    assert.match(summary, /mean exposure -1\.84 pp/);
+    assert.match(summary, /Matched exposure 0\.00 pp across 18 shared submission epochs/);
+    assert.match(formatReport(control, format), /cartel dividends -12\.99 pp · honest yield \+17\.32 pp/);
+  }
+});
+test('replay summaries do not invent an improvement before any matched reveal', async () => {
+  const waiting = await createPacket(evaluateSimulationGate({ epochs: 1, commitRevealEpochs: 2 }));
+  for (const format of ['text', 'markdown']) {
+    assert.match(formatReport(waiting, format), /No matched submissions have been revealed yet/);
+  }
+});
 test('JUnit escapes XML punctuation in failure messages and suite metadata', () => {
   const xml = toJUnit({ ...fail, name: '<bad & "quotes">', checks: [{ ...fail.checks[0], label: '<&>', passed: false }] });
   assert.match(xml, /&lt;bad &amp; &quot;quotes&quot;&gt;/);

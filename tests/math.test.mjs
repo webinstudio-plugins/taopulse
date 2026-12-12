@@ -196,6 +196,15 @@ test('cosine handles scale, parallel, orthogonal and empty vectors', () => {
   assert.equal(cosineSimilarity([0, 0], [1, 1]), 0);
   assert.throws(() => cosineSimilarity([1], [1, 2]));
 });
+
+test('cosine is invariant under extreme independent score scaling', () => {
+  for (const [a, b] of [[1e100, 1e100], [1e-100, 1e-100], [1e-160, 1e150],
+    [Number.MAX_VALUE, Number.MIN_VALUE], [Number.MIN_VALUE, Number.MIN_VALUE]]) {
+    near(cosineSimilarity([a, 0], [b, b]), Math.SQRT1_2);
+    near(cosineSimilarity([a, a], [-b, -b]), -1);
+    assert.equal(cosineSimilarity([a, a], [0, 0]), 0);
+  }
+});
 test('strict cosine comparison excludes equality and self-pairs', () => {
   const weights = [[1, 0], [1, 1], [0, 0]];
   const t = cosineSimilarity(weights[0], weights[1]);

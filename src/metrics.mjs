@@ -34,7 +34,19 @@ export function cosineSimilarity(a, b) {
     aa += a[i] * a[i];
     bb += b[i] * b[i];
   }
-  return aa && bb ? Math.max(-1, Math.min(1, dot / Math.sqrt(aa * bb))) : 0;
+  const product = aa * bb;
+  // Keep the usual normalized-weight path allocation-free. For extreme raw
+  // scores the squared norms or their product can underflow or overflow.
+  if (!Number.isFinite(product) || Math.min(aa, bb, product) < 2 ** -1022) {
+    let peakA = 0, peakB = 0;
+    for (let i = 0; i < a.length; i++) {
+      peakA = Math.max(peakA, Math.abs(a[i]));
+      peakB = Math.max(peakB, Math.abs(b[i]));
+    }
+    if (!peakA || !peakB) return 0;
+    return cosineSimilarity(Array.from(a, x => x / peakA), Array.from(b, x => x / peakB));
+  }
+  return Math.max(-1, Math.min(1, dot / Math.sqrt(product)));
 }
 
 // Population Gini. The finite-sample maximum is (n-1)/n.

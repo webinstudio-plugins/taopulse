@@ -9,6 +9,20 @@ const xml = value => String(value).replace(/[<>&"']/g, c => ({
 const issue = check => `${check.label} is ${number(check.actual)}. Required ${check.threshold}.`;
 const summary = report => `TaoPulse ${report.kind} · ${report.name} · ${report.status}`;
 
+function replayChanges({ delta }) {
+  const points = value => {
+    const rounded = Number(value.toFixed(2));
+    return (rounded > 0 ? '+' : '') + rounded.toFixed(2) + ' pp';
+  };
+  const aligned = delta.matchedEpochs
+    ? `Matched exposure ${points(delta.matchedLeakagePp)} across ${delta.matchedEpochs} shared submission epochs.`
+    : 'No matched submissions have been revealed yet.';
+  return [
+    `Protected minus baseline · mean exposure ${points(delta.leakagePp)} · cartel dividends ${points(delta.dividendCapturePp)} · honest yield ${points(delta.honestYieldPp)}.`,
+    aligned,
+  ];
+}
+
 export function toSarif(report, inputUri) {
   const uri = inputUri ?? (report.kind === 'sim' ? 'src/yuma-engine.mjs' : 'src/topology.mjs');
   const rules = report.checks.map(c => ({
@@ -60,8 +74,9 @@ export function toMarkdown(report) {
   ];
   if (report.kind === 'sim') {
     lines.push('', `**${report.verdict}** · ${report.defenseSummary}`,
-      `Selected arm: ${report.params.liquidAlpha ? 'Liquid Alpha + commit–reveal' : 'unprotected baseline'}.`,
-      `Final exposure: ${report.baseline.final.emissionLeakagePct.toFixed(2)}% → ${report.mitigated.final.emissionLeakagePct.toFixed(2)}%.`);
+      `The gate uses the ${report.params.liquidAlpha ? 'Liquid Alpha + commit–reveal' : 'unprotected baseline'} arm.`,
+      '', ...replayChanges(report),
+      `Final exposure was ${report.baseline.final.emissionLeakagePct.toFixed(2)}% → ${report.mitigated.final.emissionLeakagePct.toFixed(2)}%.`);
   } else {
     const m = report.audit.metrics;
     lines.push('', `Nakamoto 33% = ${m.nakamoto33} · HHI = ${m.hhi.toFixed(4)} · ${m.copierClusterAlerts} pairs above 0.985 cosine.`);
@@ -97,6 +112,7 @@ export function formatReport(report, format, inputUri) {
       ...report.checks.map(c => `  [${c.passed ? 'PASS' : 'FAIL'}] ${c.label} = ${number(c.actual)} (${c.threshold})`),
       ...(report.kind === 'sim' ? [
         `${report.verdict} · ${report.defenseSummary}`,
+        ...replayChanges(report),
         `Epoch ${report.params.epochs} · ${report.params.liquidAlpha ? 'Liquid Alpha + commit–reveal' : 'baseline'} · honest ${report.final.honestDividendPct.toFixed(2)}% · cartel ${report.final.attackerDividendPct.toFixed(2)}%`,
       ] : [`HHI ${report.audit.metrics.hhi.toFixed(4)} · Nakamoto 33% ${report.audit.metrics.nakamoto33} · cliff UIDs ${report.audit.metrics.deregCliffCount}`]),
       `SHA-256 integrity checksum  ${report.checksum}`,

@@ -113,13 +113,18 @@ function scale(values) {
 }
 
 export function drawReplay(svg, sim, key) {
-  const { left, width, top, bottom, right, x, y } = viewport(svg, [46, 16, 17, 30]);
   const rows = [sim.baseline.history, sim.mitigated.history];
   const { min, max, unit } = scale(rows.flat().map(row => row[key]));
+  const ticks = [];
+  for (let p = min; p <= max; p += unit) ticks.push(p);
+  // Flat replays can show 100.25% instead of whole percentages. Reserve
+  // eight pixels per monospace character plus the axis gap and outer inset.
+  const digits = Math.max(...ticks.map(p => String(p).length + 1));
+  const { left, width, top, bottom, right, x, y } = viewport(svg, [Math.max(46, 8 * digits + 14), 16, 17, 30]);
   const xAt = i => x(i / (rows[0].length - 1));
   const yAt = value => y((value - min) / (max - min));
   let grid = '';
-  for (let p = min; p <= max; p += unit) {
+  for (const p of ticks) {
     const pos = yAt(p);
     grid += line(left, pos, right, pos, 'class="grid-line"') + text(left - 10, pos + 4, p + '%', 'end');
   }

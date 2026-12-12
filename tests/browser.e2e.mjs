@@ -217,6 +217,24 @@ test('five playbooks, three chart metrics and all six sliders update both series
   assert.ok(await page.locator('#chartTooltip').isHidden());
 });
 
+test('a narrow yield range leaves room for fractional percentage ticks at all three widths', async t => {
+  const page = await open(t, 1440, 900, '#lab');
+  for (const id of ['kappa', 'rho', 'alphaLow', 'alphaHigh', 'commitRevealEpochs', 'cartelStakeShare']) {
+    await page.locator('#' + id).press('Home');
+  }
+  await page.locator('[data-metric="honestYieldRetentionPct"]').click();
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(() => {
+      const chart = document.getElementById('simChartSvg');
+      return chart.viewBox.baseVal.width === chart.clientWidth;
+    });
+    const labels = await page.locator('#simChartSvg text').allTextContents();
+    assert.ok(labels.includes('99.75%'));
+    await nonOverlapping(page);
+  }
+});
+
 test('mobile matrix supports touch inspection, keyboard movement and full miner table', async t => {
   const page = await open(t, 390, 844, '#forensics');
   assert.equal(await page.locator('.cell').count(), 64);
