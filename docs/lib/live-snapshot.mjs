@@ -1,131 +1,77 @@
-/**
- * Verified Finney Mainnet & Testnet Real-Block Snapshot + Zero-Wallet Browser RPC Prober.
- * Snapshot captured directly from https://entrypoint-finney.opentensor.ai:443
- * and https://test.finney.opentensor.ai:443 on 2026-12-11T12:23:03.240Z.
- */
-
-export const RPC_ENDPOINTS = {
-  finney: 'https://entrypoint-finney.opentensor.ai:443',
-  testnet: 'https://test.finney.opentensor.ai:443',
-};
-
+// Read-only HTTPS captures. Regenerate with node scripts/refresh-snapshot.mjs.
 export const VERIFIED_CHAIN_SNAPSHOTS = {
-  finney: {
-    network: 'finney',
-    endpoint: RPC_ENDPOINTS.finney,
-    chain: 'Bittensor',
-    specName: 'node-subtensor',
-    specVersion: 502,
-    blockNumber: 9698964,
-    blockHex: '0x93fe94',
-    parentHash: '0x0e2b2a061748fa770db8d86d2588dc63775a819641f370b8be904e1333018a77',
-    stateRoot: '0x290ed6f665a55cf9677b35cbda7f9869c96827564c0a74a74377d5333e440cce',
-    peers: 128,
-    isSyncing: false,
-    activeSubnetsCount: 137,
-    capturedAt: '2026-12-11T12:23:03.240Z',
-    source: 'verified-snapshot',
-  },
-  testnet: {
-    network: 'testnet',
-    endpoint: RPC_ENDPOINTS.testnet,
-    chain: 'Bittensor',
-    specName: 'node-subtensor',
-    specVersion: 502,
-    blockNumber: 8637441,
-    blockHex: '0x83cc01',
-    parentHash: '0x76a336b4ea8d168ab9da11ee29adeb5e4fb06396920be44f62b0934426abc3c7',
-    stateRoot: '0xc3e96527c0468a5a13d25cc2d36f198050fab3e7105eda6d0e4ff4c9294b3dde',
-    peers: 24,
-    isSyncing: false,
-    activeSubnetsCount: 137,
-    capturedAt: '2026-12-11T12:23:03.240Z',
-    source: 'verified-snapshot',
-  },
-};
-
-export function decodeScaleCompact(bytes) {
-  if (!bytes || bytes.length === 0) return null;
-  const b0 = bytes[0];
-  const mode = b0 & 0b11;
-  if (mode === 0) return b0 >> 2;
-  if (mode === 1 && bytes.length >= 2) return ((b0 | (bytes[1] << 8)) >> 2) >>> 0;
-  if (mode === 2 && bytes.length >= 4) {
-    return (b0 | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24)) >>> 2;
-  }
-  return null;
-}
-
-async function callJsonRpc(endpoint, method, params = [], timeoutMs = 4000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      signal: controller.signal,
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    return data.result;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function probeChainInBrowser(network = 'finney') {
-  const net = network === 'testnet' ? 'testnet' : 'finney';
-  const endpoint = RPC_ENDPOINTS[net];
-  const t0 = performance.now();
-
-  // 1. Try local Node server proxy if running via `npm start`
-  try {
-    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-      const apiRes = await fetch(`/api/live-chain?network=${net}`, { signal: AbortSignal.timeout(3500) });
-      if (apiRes.ok) {
-        const json = await apiRes.json();
-        return { ...json, latencyMs: Math.round(performance.now() - t0) };
+  "finney": {
+    "network": "finney",
+    "endpoint": "https://entrypoint-finney.opentensor.ai:443",
+    "chain": "Bittensor",
+    "genesisHash": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+    "blockHash": "0xb10707733f2e340830f26ac61285bb57fa7322022d44c8fe7b4c045a01b4658d",
+    "blockNumber": 9707279,
+    "blockHex": "0x941f0f",
+    "parentHash": "0xa83786684fe80cbb3b86357965b57c06b76b074dd795edc8dd02fc1d793d7c04",
+    "stateRoot": "0x1be256d1fb3cfe103631418bb57d6618b9f18bf5cc5b918aca4985c94cc8d6e9",
+    "blockTimestamp": "2026-12-12T16:06:48.000Z",
+    "specName": "node-subtensor",
+    "specVersion": 502,
+    "peers": 128,
+    "isSyncing": false,
+    "activeSubnetsCount": 138,
+    "scale": {
+      "totalNetworks": "0x8a00",
+      "timestampNow": "0xc0c5016ba2010000"
+    },
+    "capturedAt": "2026-12-12T16:07:20.496Z",
+    "source": "verified-snapshot",
+    "latencyMs": 1821,
+    "calibration": {
+      "1": {
+        "tempo": 99,
+        "kappaU16": 32767
+      },
+      "8": {
+        "tempo": 360,
+        "kappaU16": 32767
+      },
+      "9": {
+        "tempo": 360,
+        "kappaU16": 32767
+      },
+      "18": {
+        "tempo": 1800,
+        "kappaU16": 32767
+      },
+      "19": {
+        "tempo": 7200,
+        "kappaU16": 32767
+      },
+      "64": {
+        "tempo": 360,
+        "kappaU16": 32767
       }
     }
-  } catch {
-    // Fall through to direct zero-wallet browser RPC
+  },
+  "testnet": {
+    "network": "testnet",
+    "endpoint": "https://test.finney.opentensor.ai:443",
+    "chain": "Bittensor",
+    "genesisHash": "0x8f9cf856bf558a14440e75569c9e58594757048d7b3a84b5d25f6bd978263105",
+    "blockHash": "0xe3fa99e9469bf40a0246208f428e84d00580d5aeb2dbaa560d80389c69870df8",
+    "blockNumber": 8645620,
+    "blockHex": "0x83ebf4",
+    "parentHash": "0x5914537dcaab8500cd4d57a8a7a83679742ce20166fd2f7826e4ab6d86dac650",
+    "stateRoot": "0x389304191936aef85d4104451b5c9b080b677a5940cf8a2b9c7ed3e02ab0de81",
+    "blockTimestamp": "2026-12-12T16:06:48.000Z",
+    "specName": "node-subtensor",
+    "specVersion": 502,
+    "peers": 26,
+    "isSyncing": false,
+    "activeSubnetsCount": 705,
+    "scale": {
+      "totalNetworks": "0xc102",
+      "timestampNow": "0xc0c5016ba2010000"
+    },
+    "capturedAt": "2026-12-12T16:07:22.592Z",
+    "source": "verified-snapshot",
+    "latencyMs": 1773
   }
-
-  // 2. Direct zero-wallet JSON-RPC 2.0 from GitHub Pages
-  try {
-    const [chain, health, header, runtime, subnetsRaw] = await Promise.all([
-      callJsonRpc(endpoint, 'system_chain'),
-      callJsonRpc(endpoint, 'system_health'),
-      callJsonRpc(endpoint, 'chain_getHeader'),
-      callJsonRpc(endpoint, 'state_getRuntimeVersion'),
-      callJsonRpc(endpoint, 'subnetInfo_getSubnetsInfo').catch(() => null),
-    ]);
-    return {
-      network: net,
-      endpoint,
-      chain: chain || 'Bittensor',
-      specName: runtime?.specName || 'node-subtensor',
-      specVersion: runtime?.specVersion ?? 502,
-      blockNumber: Number.parseInt(header?.number ?? '0x0', 16),
-      blockHex: header?.number ?? '0x0',
-      parentHash: header?.parentHash ?? null,
-      stateRoot: header?.stateRoot ?? null,
-      peers: health?.peers ?? 0,
-      isSyncing: Boolean(health?.isSyncing),
-      activeSubnetsCount: Array.isArray(subnetsRaw)
-        ? decodeScaleCompact(subnetsRaw) ?? VERIFIED_CHAIN_SNAPSHOTS[net].activeSubnetsCount
-        : VERIFIED_CHAIN_SNAPSHOTS[net].activeSubnetsCount,
-      latencyMs: Math.round(performance.now() - t0),
-      capturedAt: new Date().toISOString(),
-      source: 'live-rpc',
-    };
-  } catch (err) {
-    return {
-      ...VERIFIED_CHAIN_SNAPSHOTS[net],
-      latencyMs: Math.round(performance.now() - t0),
-      fallbackReason: err instanceof Error ? err.message : String(err),
-    };
-  }
-}
+};

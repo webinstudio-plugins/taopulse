@@ -1,118 +1,121 @@
 #!/usr/bin/env node
-import { probeChainTelemetry } from '../src/rpc-client.mjs';
-import { simulateAdversarialScenario, SUBNET_PROFILES } from '../src/yuma-engine.mjs';
-import { evaluateCiGate } from '../src/ci-gate.mjs';
+import { parseArgs } from 'node:util';
+import { readFile, stat } from 'node:fs/promises';
+import { relative, isAbsolute } from 'node:path';
+import { probeChainTelemetry, networkName, VERIFIED_CHAIN_SNAPSHOTS } from '../src/rpc-client.mjs';
+import { createPacket, evaluateCiGate, evaluateSimulationGate, formatReport, verifyPacket, VERSION } from '../src/ci-gate.mjs';
+import { auditFlags, simFlags, numeric, outputFormat, parsePolicy, parseSimulation } from '../src/options.mjs';
 
-function parseArgs(argv) {
-  const args = { _: [] };
-  for (let i = 0; i < argv.length; i++) {
-    const token = argv[i];
-    if (token.startsWith('--')) {
-      const key = token.slice(2);
-      const next = argv[i + 1];
-      if (!next || next.startsWith('--')) {
-        args[key] = true;
-      } else {
-        args[key] = next;
-        i++;
-      }
-    } else {
-      args._.push(token);
-    }
-  }
-  return args;
+const help = `TaoPulse v${VERSION} · Bittensor security toolkit
+
+  taopulse probe [--network finney|test|testnet] [--offline | --require-live] [--timeout-ms 6000] [--json]
+  taopulse audit [--netuid 1|8|9|18|19|64|999 | --input topology.json]
+        [--min-nakamoto 3] [--max-gini 0.45] [--max-cosine-cluster 2] [--min-vtrust 0.75]
+        [--max-duplicate-axon-pct 15] [--max-dead-axon-pct 12.5]
+  taopulse sim [--attack weight-copy|sybil-split|stake-collusion|epoch-oscillation|dead-axon-zombie]
+        [--liquid-alpha on|off] [--kappa 0.5] [--rho 10] [--alpha-low 0.7] [--alpha-high 0.9]
+        [--commit-reveal-epochs 2] [--cartel-stake-share 0.25] [--epochs 20] [--max-leakage 50]
+  taopulse verify --input packet.json [--checksum <trusted SHA-256 hex>] [--json]
+
+  audit and sim accept --format json|sarif|junit|markdown or --json
+  v1 aliases include sybil, collusion, baseline and --copier-stake.
+  Only probe reads the chain. Built-in audits and replays are synthetic.
+  Exit 0 pass, 1 policy or checksum failure, 2 input or network error.`;
+
+const flags = {
+  probe: ['network', 'timeout-ms', 'offline', 'require-live'],
+  audit: ['netuid', 'input', ...auditFlags],
+  sim: simFlags,
+  verify: ['input', 'checksum'],
+};
+function parse(command, args) {
+  if (!Object.hasOwn(flags, command)) throw new Error(`Unknown command ${command}. Run taopulse help`);
+  const options = Object.fromEntries([...flags[command], 'json', 'format'].map(name => [
+    name, { type: ['json', 'offline', 'require-live'].includes(name) ? 'boolean' : 'string' },
+  ]));
+  const { values, tokens } = parseArgs({ args, options, tokens: true });
+  if (tokens.filter(t => t.kind === 'option').length !== Object.keys(values).length) throw new Error('Duplicate CLI option');
+  return values;
 }
 
-function printHelp() {
-  console.log(`
-TaoPulse v1.0.0 — Zero-Wallet Bittensor Subnet Security & Yuma Consensus CLI
-
-USAGE:
-  taopulse probe [--network finney|testnet] [--json]
-  taopulse audit --netuid <1|8|19|64|999> [--json]
-  taopulse sim   --attack <weight-copy|sybil|collusion|baseline> [--liquid-alpha on|off] [--kappa 0.5] [--copier-stake 0.25] [--json]
-  taopulse help
-`);
+async function readJson(path) {
+  if (!path) throw new Error('An --input JSON file is required');
+  const file = await stat(path);
+  if (!file.isFile() || file.size > 16 * 1024 * 1024) throw new Error('Expected a regular JSON file up to 16 MiB');
+  try {
+    const bytes = await readFile(path);
+    // Windows PowerShell 5 redirects native stdout as UTF-16LE with a BOM.
+    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf16le' : 'utf8';
+    return JSON.parse(bytes.toString(encoding).replace(/^\uFEFF/, ''));
+  } catch {
+    throw new Error('Unable to read valid JSON from --input');
+  }
 }
 
-async function main() {
-  const parsed = parseArgs(process.argv.slice(2));
-  const cmd = parsed._[0] || 'help';
-  const asJson = Boolean(parsed.json);
-
-  if (cmd === 'help' || parsed.help) {
-    printHelp();
-    process.exit(0);
-  }
-
-  if (cmd === 'probe') {
-    const network = parsed.network === 'testnet' ? 'testnet' : 'finney';
-    const data = await probeChainTelemetry({ network });
-    if (asJson) {
-      console.log(JSON.stringify(data, null, 2));
-    } else {
-      console.log(`\n[TaoPulse Zero-Wallet RPC Probe]`);
-      console.log(`  Network         : ${data.network.toUpperCase()} (${data.endpoint})`);
-      console.log(`  Chain / Runtime : ${data.chain} (${data.specName} v${data.specVersion ?? '?'})`);
-      console.log(`  Block Height    : #${data.blockNumber.toLocaleString('en-US')} (${data.blockHex})`);
-      console.log(`  Peers / Syncing : ${data.peers} peers | syncing=${data.isSyncing}`);
-      console.log(`  Active Subnets  : ${data.activeSubnetsCount}`);
-      console.log(`  Source / Latency: ${data.source} (${data.latencyMs ?? 0}ms) @ ${data.capturedAt}\n`);
-    }
-    process.exit(0);
-  }
-
-  if (cmd === 'audit') {
-    const netuid = Number(parsed.netuid ?? 1);
-    if (!SUBNET_PROFILES[netuid]) {
-      console.error(`Unknown --netuid ${netuid}. Available profiles: ${Object.keys(SUBNET_PROFILES).join(', ')}`);
-      process.exit(2);
-    }
-    const gate = evaluateCiGate(netuid);
-    if (asJson) {
-      console.log(JSON.stringify(gate, null, 2));
-    } else {
-      const m = gate.audit.metrics;
-      console.log(`\n[TaoPulse Subnet Security Audit — ${gate.name} (netuid=${gate.netuid})]`);
-      console.log(`  CI Gate Verdict : ${gate.status} (exit=${gate.exitCode})`);
-      console.log(`  Stake Gini      : ${m.stakeGini} | Nakamoto 51%: ${m.nakamoto51} validators`);
-      console.log(`  Avg / Min vTrust: ${m.avgVtrust} / ${m.minVtrust}`);
-      console.log(`  Weight Copiers  : ${m.copierClusterAlerts} pairs (${m.copierStakePct}% stake)`);
-      console.log(`  Axon Hygiene    : ${m.duplicateAxonPct}% duplicate | ${m.deadAxonPct}% dead | ${m.deregCliffCount} cliff UIDs`);
-      console.log(`  Invariant Checks:`);
-      for (const c of gate.checks) {
-        console.log(`    [${c.passed ? 'PASS' : 'FAIL'}] ${c.label}: ${c.actual} (policy ${c.threshold})`);
-      }
-      console.log('');
-    }
-    process.exit(gate.exitCode);
-  }
-
-  if (cmd === 'sim') {
-    const attack = String(parsed.attack || 'weight-copy');
-    const liquidAlpha = String(parsed['liquid-alpha'] ?? 'on').toLowerCase() !== 'off';
-    const kappa = Number(parsed.kappa ?? 0.5);
-    const copierStakePct = Number(parsed['copier-stake'] ?? 0.25);
-    const sim = simulateAdversarialScenario({ attack, liquidAlpha, kappa, copierStakePct });
-    if (asJson) {
-      console.log(JSON.stringify(sim, null, 2));
-    } else {
-      console.log(`\n[TaoPulse Yuma Adversarial Simulation]`);
-      console.log(`  Attack / Defense: ${attack} | Liquid Alpha=${liquidAlpha ? 'ON' : 'OFF'} | kappa=${kappa}`);
-      console.log(`  Verdict         : ${sim.verdict}`);
-      console.log(`  Summary         : ${sim.defenseSummary}`);
-      console.log(`  Final Epoch (20): Honest Div=${sim.final.honestDividendPct}% | Attacker Div=${sim.final.attackerDividendPct}% | Target Miner Inc=${sim.final.targetMinerIncentivePct}%`);
-      console.log(`  Conservation    : sum(I)=${sim.final.incentivesSum} | sum(D)=${sim.final.dividendsSum}\n`);
-    }
-    process.exit(0);
-  }
-
-  console.error(`Unknown command: ${cmd}`);
-  printHelp();
-  process.exit(2);
+function reportUri(file) {
+  if (!file) return undefined;
+  const rel = relative(process.cwd(), file);
+  return rel.startsWith('..') || isAbsolute(rel) ? 'input.json' : rel.split(/[\\/]/).map(encodeURIComponent).join('/');
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+async function auditInput(values) {
+  if (values.input === undefined) return numeric(values.netuid ?? '1', 'netuid');
+  const topology = await readJson(values.input);
+  if (!topology || typeof topology !== 'object' || Array.isArray(topology)) throw new Error('Expected a topology object');
+  return topology;
+}
+
+async function main([command = 'help', ...args]) {
+  if (command === 'help' || command === '--help' || command === '-h' || args.includes('--help')) {
+    console.log(help);
+    return 0;
+  }
+  if (command === '--version' || command === '-v') {
+    console.log(VERSION);
+    return 0;
+  }
+  const values = parse(command, args);
+  const format = outputFormat(values, 'text');
+  if (['verify', 'probe'].includes(command) && !['text', 'json'].includes(format)) throw new Error('Use --json for this command');
+
+  if (command === 'probe') {
+    if (values.offline && values['require-live']) throw new Error('Conflicting probe modes');
+    const network = networkName(values.network);
+    const timeoutMs = numeric(values['timeout-ms'] ?? '6000', 'timeout-ms');
+    const data = values.offline ? VERIFIED_CHAIN_SNAPSHOTS[network] : await probeChainTelemetry({
+      network, timeoutMs, requireLive: values['require-live'],
+    });
+    if (format === 'json') console.log(JSON.stringify(data, null, 2));
+    else console.log([
+      `TaoPulse · ${network} · ${data.source} · ${data.endpoint}`,
+      `${data.chain} #${data.blockNumber} · ${data.specName} specVersion ${data.specVersion}`,
+      `Finalized hash  ${data.blockHash}`, `Block time      ${data.blockTimestamp}`,
+      `Captured        ${data.capturedAt}`,
+      `TotalNetworks   ${data.activeSubnetsCount} (${data.scale.totalNetworks}) · ${data.peers} peers · syncing=${data.isSyncing}`,
+      ...(data.fallbackReason ? [`Snapshot fallback · ${data.fallbackReason}`] : []),
+    ].join('\n'));
+    return data.fallbackReason ? 2 : 0;
+  }
+
+  if (command === 'verify') {
+    if (values.checksum !== undefined && !/^[0-9a-f]{64}$/.test(values.checksum)) throw new Error('Expected a lowercase SHA-256 checksum');
+    const valid = await verifyPacket(await readJson(values.input), values.checksum);
+    console.log(format === 'json' ? JSON.stringify({ valid }) : `SHA-256 integrity checksum · ${valid ? 'MATCH' : 'MISMATCH'}`);
+    return valid ? 0 : 1;
+  }
+
+  if (values.input !== undefined && values.netuid !== undefined) throw new Error('Choose either --input or --netuid');
+  const report = command === 'audit'
+    ? evaluateCiGate(await auditInput(values), parsePolicy(values))
+    : evaluateSimulationGate(...parseSimulation(values));
+  console.log(formatReport(await createPacket(report), format, reportUri(values.input)));
+  return report.exitCode;
+}
+
+// Allow stdout to drain even for large JSON and failing gates.
+try {
+  process.exitCode = await main(process.argv.slice(2));
+} catch (error) {
+  console.error(`taopulse: ${error.message}`);
+  process.exitCode = 2;
+}

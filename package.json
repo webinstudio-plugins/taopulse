@@ -1,14 +1,27 @@
 {
   "name": "taopulse",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Zero-wallet Bittensor Subnet Security Auditor, Yuma Consensus Adversarial Simulator & CI Invariant Gate",
   "type": "module",
+  "files": [
+    "bin",
+    "src",
+    "scripts",
+    "docs",
+    "server.mjs",
+    "examples",
+    "action.yml"
+  ],
   "bin": {
     "taopulse": "./bin/taopulse.mjs"
   },
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
+    "sync": "node scripts/sync-pages.mjs",
+    "check:pages": "node scripts/sync-pages.mjs --check",
+    "refresh": "node scripts/refresh-snapshot.mjs",
+    "test:browser": "node --test tests/browser.e2e.mjs",
     "probe": "node bin/taopulse.mjs probe",
     "audit": "node bin/taopulse.mjs audit --netuid 1",
     "sim": "node bin/taopulse.mjs sim --attack weight-copy --liquid-alpha on"

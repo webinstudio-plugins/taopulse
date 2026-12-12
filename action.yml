@@ -1,0 +1,53 @@
+name: TaoPulse subnet gate
+description: Audit a local topology or deterministic benchmark and emit canonical JSON, SARIF, JUnit and a job summary. Requires Node 22 or newer.
+inputs:
+  input:
+    description: Path to a topology JSON in the checked-out repository
+    required: false
+  netuid:
+    description: Built-in synthetic profile (default 1). Omit when using input.
+    required: false
+  min_nakamoto:
+    description: Minimum validators controlling at least 51% of stake
+    required: false
+  max_gini:
+    description: Maximum population stake Gini
+    required: false
+  max_cosine_cluster:
+    description: Maximum connected group size above 0.985 cosine
+    required: false
+  min_vtrust:
+    description: Minimum trust across all validators
+    required: false
+  max_duplicate_axon_pct:
+    description: Maximum percent of miners sharing sockets
+    required: false
+  max_dead_axon_pct:
+    description: Maximum percent of miners with axons older than two tempos
+    required: false
+outputs:
+  reports:
+    description: Directory containing audit.json, audit.sarif, junit.xml and summary.md
+    value: ${{ steps.audit.outputs.reports }}
+  checksum:
+    description: SHA-256 integrity checksum of the canonical payload
+    value: ${{ steps.audit.outputs.checksum }}
+  status:
+    description: PASS or FAIL
+    value: ${{ steps.audit.outputs.status }}
+runs:
+  using: composite
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        CUDA_VISIBLE_DEVICES: ""
+        TAOPULSE_INPUT: ${{ inputs.input }}
+        TAOPULSE_NETUID: ${{ inputs.netuid }}
+        TAOPULSE_MIN_NAKAMOTO: ${{ inputs.min_nakamoto }}
+        TAOPULSE_MAX_GINI: ${{ inputs.max_gini }}
+        TAOPULSE_MAX_COSINE_CLUSTER: ${{ inputs.max_cosine_cluster }}
+        TAOPULSE_MIN_VTRUST: ${{ inputs.min_vtrust }}
+        TAOPULSE_MAX_DUPLICATE_AXON_PCT: ${{ inputs.max_duplicate_axon_pct }}
+        TAOPULSE_MAX_DEAD_AXON_PCT: ${{ inputs.max_dead_axon_pct }}
+      run: node "$GITHUB_ACTION_PATH/scripts/action.mjs"

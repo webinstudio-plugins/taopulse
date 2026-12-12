@@ -1,0 +1,221 @@
+/* Preserve reading size and chart controls on shorter laptops. */
+@media (min-width: 1051px) and (max-height: 835px) {
+  :root { --gap: 15px; }
+  .mast-inner { height: 60px; }
+  .page-head { padding: 19px 0 16px; }
+  h1 { font-size: 27px; }
+  .telemetry { padding-block: 15px; }
+  .telemetry strong { margin: 4px 0; font-size: 29px; }
+  .source-row { margin-top: 5px; }
+  .section-head { margin: 16px 0 14px; }
+  .profiles thead tr { height: 39px; }
+  .profiles tbody tr { height: 49px; }
+  .panel-foot { padding-block: 10px; }
+  .stat-strip { padding-block: 13px; }
+  .chart-panel, .control-panel, .heat-panel, .cliff-panel, .lorenz-panel { padding-top: 15px; }
+  .chart-panel .chart-legend { margin: 6px 0; }
+  #simChartSvg { height: 199px; margin-bottom: 9px; }
+  .attack-buttons button { min-height: 36px; }
+  #simStats { padding-block: 11px; }
+  #outcome { padding-block: 11px; }
+  #outcome p { margin: 6px 0 9px; }
+  .outcome-data { padding-top: 8px; }
+  #heatmapSvg { margin-top: 8px; }
+  .heat-legend { margin: 8px 0 15px; }
+  #lorenzSvg { min-height: 146px; }
+  .cliff-table :is(th,td) { padding-block: 6px; }
+  .policy-panel { padding-top: 16px; }
+  .policy-rule { padding-block: 12px; }
+  #gateVerdict { padding: 11px; margin: 14px 0 6px; }
+  .verify-panel { padding-block: 14px; }
+  .hash-row { margin: 10px 0; }
+  .method-note { margin-top: 10px; }
+  footer { margin-top: 13px; padding: 10px 0; }
+}
+@media (max-width: 1260px) {
+  .wrap { width: 94%; }
+  .profiles :is(td, th) { padding-inline: 7px; }
+  .profiles :is(td, th):first-child { padding-left: 14px; }
+  .profiles :is(td, th):last-child { padding-right: 14px; }
+  .profile-name { font-size: 13px; gap: 8px; }
+  #stakeStats > div { padding-inline: 9px; }
+  .telemetry { padding-inline: 16px; }
+  .telemetry-art { width: 32%; right: 3.5%; }
+  .graph-panel .panel-head { padding-inline: 15px; }
+  .graph-panel h3 { font-size: 15px; }
+  #simStats > div { padding-inline: 14px; }
+  .chart-head .segmented button { padding-inline: 9px; }
+  .policy-panel { padding-inline: 16px; }
+  .policy-rule { gap: 8px; }
+}
+@media (max-width: 1100px) {
+  .wrap { width: 94.5%; }
+  .github span, .github i:last-child { display: none; }
+  nav { gap: 14px; }
+  .page-head { flex-wrap: wrap; }
+  .profiles :is(td,th):nth-child(5) { display: none; }
+  .profile-name { white-space: normal; }
+  .telemetry strong { font-size: 26px; }
+  .telemetry-art { width: 30%; right: 3%; }
+  .hash-row { flex-wrap: wrap; }
+  .hash-field { flex-basis: 100%; }
+  .chart-head { flex-wrap: wrap; gap: 10px; }
+  .stat-strip strong { font-size: 17px; }
+  #stakeStats span { font-size: 11px; }
+  .heat-panel, .cliff-panel, .lorenz-panel { padding-inline: 15px; }
+  #pairInspector { margin-inline: -15px; }
+  .chart-legend { font-size: 12px; gap: 10px; }
+  .preview-head { flex-wrap: wrap; gap: 6px; padding-inline: 14px; }
+  #previewTabs { gap: 14px; }
+}
+@media (max-width: 960px) {
+  .wrap { width: 92%; }
+  .mast-inner { flex-wrap: wrap; height: auto; gap: 0; padding-top: 14px; }
+  nav { order: 3; width: 100%; justify-content: space-between; height: 52px; gap: 0; }
+  .page-head { gap: 14px; }
+  .chain-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .telemetry-art { width: 34%; }
+  .telemetry strong { font-size: 31px; }
+  .source-row { flex-wrap: wrap; gap: 4px 14px; }
+  .source-row .endpoint { margin: 0; }
+  .section-head { flex-wrap: wrap; gap: 12px; }
+  .overview-layout, .lab-layout, .forensic-layout, .gate-layout { grid-template-columns: minmax(0,1fr); }
+  .profiles :is(td,th):nth-child(5) { display: table-cell; }
+  .graph-panel .panel-head { padding-inline: 20px; }
+  #graph > svg { max-height: 300px; }
+  .lab-right { grid-row: 1; }
+  #sliders { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3, 80px); column-gap: 28px; }
+  .attack-buttons { flex-wrap: wrap; }
+  .attack-buttons button { min-width: 28%; }
+  .heat-panel, .lorenz-panel, .cliff-panel { padding-inline: 22px; }
+  #pairInspector { margin-inline: -22px; }
+  #lorenzSvg { min-height: 220px; }
+  .forensic-side { grid-template-rows: auto auto; }
+  .policy-panel { padding-inline: 22px; }
+  .preview-panel pre { min-height: 340px; }
+  #stakeStats span { font-size: 12px; }
+}
+@media (max-width: 680px) {
+  :root { --gap: 14px; --radius: 11px; }
+  .brand { font-size: 19px; gap: 6px; }
+  .brand img { width: 30px; height: 30px; }
+  .brand span { font-size: 11px; padding-inline: 4px; }
+  .mast-actions { gap: 10px; font-size: 12px; }
+  .github { padding-left: 9px; }
+  nav { height: 49px; margin-top: 3px; }
+  nav a { font-size: 13px; padding-inline: 1px; gap: 6px; }
+  nav a svg { width: 15px; height: 15px; }
+  h1 { font-size: 25px; letter-spacing: -.8px; }
+  h2 { font-size: 17px; }
+  .section-head h2 { font-size: 20px; }
+  .page-head { padding: 21px 0 16px; }
+  .toolbar { gap: 8px; }
+  .primary, .secondary { padding-inline: 12px; font-size: 12px; gap: 6px; min-height: 38px; }
+  .page-head > .toolbar { width: 100%; }
+  .page-head .profile-select { flex: 1; }
+  .profile-select select { font-size: 12px; padding-left: 10px; }
+  .page-head .probe-bar { justify-content: space-between; }
+  #telemetryStatus { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 11.5px; }
+  .source-badge { padding-left: 3px; }
+  .source-row { font-size: 11px; }
+  .chain-cards { gap: 10px; }
+  .telemetry { padding: 14px; }
+  .telemetry strong { font-size: clamp(19px, 5vw, 27px); letter-spacing: -.85px; margin: 5px 0; }
+  .telemetry h3 { font-size: 12px; }
+  .telemetry span { font-size: 11px; }
+  .telemetry-art { width: 31%; top: 47%; }
+  .section-head { margin: 20px 0 12px; }
+  .heading-group { gap: 7px 10px; }
+  .tag { font-size: 11px; padding: 2px 7px; }
+  .segmented { width: 100%; }
+  .segmented button { flex: 1; font-size: 12px; padding: 7px; white-space: nowrap; }
+  .profiles :is(td,th):nth-child(3), .profiles :is(td,th):nth-child(4) { display: none; }
+  .profiles :is(td,th) { padding-inline: 5px; font-size: 12px; }
+  .profiles :is(td,th):first-child { padding-left: 10px; }
+  .profiles :is(td,th):last-child { padding-right: 10px; }
+  .profiles .tag { min-width: 52px; padding-inline: 4px; }
+  .profiles tbody tr { height: 56px; }
+  .profiles thead tr { height: 38px; }
+  .profile-name { font-size: 12px; gap: 7px; }
+  .profile-name strong { display: block; margin-bottom: 2px; }
+  .profile-name .avatar { width: 28px; height: 28px; }
+  .panel-foot { padding: 12px; font-size: 11px; gap: 8px; }
+  .text-link { font-size: 12px; }
+  .graph-panel .panel-head { padding: 15px 13px 0; }
+  .graph-panel h3 { font-size: 14px; }
+  #graph { padding-block: 9px; }
+  .node-id, .node-share { font-size: 14px; }
+  #graphStats strong { font-size: 16px; }
+  #graphStats > div, .stat-strip > div { padding-inline: 6px; }
+  .stat-strip span, #stakeStats span { font-size: 11px; }
+  .stat-strip { padding-block: 13px; }
+  .attack-buttons { gap: 4px; padding: 4px; }
+  .attack-buttons button { flex-basis: 42%; min-height: 38px; font-size: 12px; gap: 6px; }
+  #sliders { grid-template-columns: 1fr; grid-template-rows: repeat(6, 70px); }
+  .control-panel, .chart-panel, .heat-panel, .cliff-panel, .lorenz-panel, .policy-panel, .verify-panel { padding: 16px 14px 0; }
+  .control-panel, .verify-panel { padding-bottom: 12px; }
+  .chart-legend { font-size: 11px; flex-wrap: wrap; gap: 5px 12px; }
+  .chart-legend span { gap: 5px; }
+  .chart-head .segmented button { padding-inline: 4px; }
+  .line-key { width: 12px; }
+  #simChartSvg { height: 195px; margin-bottom: 7px; }
+  #simChartSvg text { font-size: 11px; }
+  #simStats, #stakeStats { display: grid; grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+  #simStats > div:nth-child(3), #stakeStats > div:nth-child(3) { border: 0; }
+  #simStats, #pairInspector { margin-inline: -14px; }
+  #simStats > div, #stakeStats > div { padding-inline: 14px; }
+  #stakeStats > div:nth-child(odd) { padding-left: 0; }
+  #outcome { padding: 14px; }
+  .outcome-title .mono { margin-left: 0; }
+  .outcome-data { display: grid; gap: 8px; }
+  .method-note { font-size: 12px; }
+  #heatmapSvg text, #heatmapSvg .cell text { font-size: 17px; }
+  .heat-legend { gap: 5px; padding-left: 0; font-size: 11px; }
+  .heat-legend i { width: 11px; }
+  #pairInspector strong { font-size: 15px; }
+  #lorenzSvg { min-height: 157px; margin-bottom: 13px; }
+  .panel-head { gap: 9px; flex-wrap: wrap; }
+  .cliff-panel { padding-bottom: 6px; }
+  .cliff-table :is(th,td) { padding-inline: 2px; font-size: 11.5px; }
+  .cliff-table .tag { font-size: 11px; padding: 2px 5px; }
+  .policy-rule { grid-template-columns: 1fr auto 10px 62px; gap: 6px; padding-block: 12px; }
+  .policy-rule span, .policy-rule input, .policy-rule label { font-size: 13px; }
+  .policy-rule input { padding-left: 7px; }
+  .policy-rule small { font-size: 11px; }
+  #gateVerdict { padding: 11px 9px; gap: 7px; font-size: 12px; }
+  .preview-head { padding: 7px 12px; gap: 3px; }
+  #previewTabs { width: 100%; gap: 4px; justify-content: space-between; }
+  #previewTabs button { font-size: 11px; height: 35px; }
+  .tool-icons { margin-left: auto; }
+  .preview-panel pre { font-size: 12px; }
+  .code-line { padding-left: 36px; }
+  .code-line::before { min-width: 26px; }
+  .hash-row { gap: 10px; }
+  .hash-row .toolbar { gap: 6px; width: 100%; }
+  .hash-row button:not(.icon-button) { padding-inline: 8px; flex: 1; }
+  #checksum { font-size: 12px; }
+  footer { flex-wrap: wrap; font-size: 11px; }
+  footer span { gap: 6px; }
+}
+@media (max-width: 440px) {
+  nav a i, .hash-row .toolbar i { display: none; }
+  .telemetry.box .telemetry-art { width: 26%; }
+  .telemetry span { font-size: 10.5px; }
+  .profile-select select { font-size: 11px; }
+  .heading-group .tag.synthetic { font-size: 10.5px; }
+  .section-head h2 { font-size: 18px; }
+}
+@media (max-width: 375px) {
+  .github, .brand span, .telemetry.box .telemetry-art { display: none; }
+  .telemetry { padding: 11px 9px; }
+  .page-head > .toolbar:not(.probe-bar) { flex-wrap: wrap; }
+  .page-head .profile-select { flex-basis: 100%; }
+  .primary, .secondary { padding-inline: 8px; font-size: 11px; }
+  #telemetryStatus { font-size: 10px; }
+  .policy-rule { grid-template-columns: 1fr auto 10px 52px; }
+  .policy-rule small, #previewTabs button { font-size: 10px; }
+  .profiles :is(td,th):nth-child(5) { display: none; }
+  .chart-head .segmented button { font-size: 11px; }
+  .hash-row .toolbar { flex-wrap: wrap; }
+  #heatmapSvg text, #heatmapSvg .cell text { font-size: 16px; }
+}

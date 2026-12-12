@@ -1,0 +1,92 @@
+name: TaoPulse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CUDA_VISIBLE_DEVICES: ""
+
+jobs:
+  core:
+    name: Node ${{ matrix.node }} · tests and gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm run check:pages
+      - run: npm test
+      - name: Exercise pass and fail CLI contracts
+        run: |
+          set -euo pipefail
+          node bin/taopulse.mjs audit --netuid 1
+          node bin/taopulse.mjs sim --attack weight-copy --liquid-alpha on --format markdown >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p .local
+          status=0
+          node bin/taopulse.mjs audit --netuid 19 --format sarif > .local/negative-control.sarif || status=$?
+          test "$status" = 1
+      - name: Enforce the versioned input topology
+        id: gate
+        uses: ./
+        with:
+          input: examples/topology.json
+      - name: Retain canonical JSON, SARIF 2.1.0, JUnit and Markdown
+        if: always() && matrix.node == 24 && steps.gate.outputs.reports != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: taopulse-reports
+          path: ${{ steps.gate.outputs.reports }}
+          if-no-files-found: error
+          retention-days: 7
+
+  browser:
+    name: Chromium · CPU-only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Isolate Playwright from the zero-dependency runtime
+        run: npm install --prefix .local --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
+      - run: npm run test:browser
+
+  live:
+    name: Finney and testnet · strict live RPC
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Require both chains to return block-pinned state
+        run: |
+          set -euo pipefail
+          for chain in finney test; do
+            node bin/taopulse.mjs probe --network "$chain" --timeout-ms 10000 --require-live --json > "$RUNNER_TEMP/$chain.json"
+            node scripts/check-live.mjs "$RUNNER_TEMP/$chain.json" "$chain"
+          done

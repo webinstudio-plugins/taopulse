@@ -83,7 +83,7 @@ test('CI Gate returns PASS (exit 0) for healthy SN1 and FAIL (exit 1) for compro
   assert.equal(sn999.exitCode, 1);
 });
 
-test('Browser standalone engine matches Node engine parity and SCALE compact decodes 137 subnets', () => {
+test('Browser standalone engine matches Node engine parity and legacy SCALE compact decodes 137', () => {
   assert.equal(decodeScaleCompact([37, 2]), 137);
   const nodeGate = evaluateCiGate(8);
   const webGate = docsEvaluateCiGate(8);
@@ -96,24 +96,24 @@ test('Browser standalone engine matches Node engine parity and SCALE compact dec
 });
 
 test('CLI probe, audit, and sim execute cleanly with expected exit codes', () => {
-  const probeOut = execFileSync('node', [CLI, 'probe', '--network', 'finney', '--json'], { encoding: 'utf8' });
+  const probeOut = execFileSync(process.execPath, [CLI, 'probe', '--network', 'finney', '--offline', '--json'], { encoding: 'utf8' });
   const probeJson = JSON.parse(probeOut);
   assert.equal(probeJson.chain, 'Bittensor');
   assert.ok(probeJson.blockNumber > 9000000);
 
-  const auditOut = execFileSync('node', [CLI, 'audit', '--netuid', '1', '--json'], { encoding: 'utf8' });
+  const auditOut = execFileSync(process.execPath, [CLI, 'audit', '--netuid', '1', '--json'], { encoding: 'utf8' });
   const auditJson = JSON.parse(auditOut);
   assert.equal(auditJson.status, 'PASS');
 
   let failedExit = 0;
   try {
-    execFileSync('node', [CLI, 'audit', '--netuid', '19'], { encoding: 'utf8' });
+    execFileSync(process.execPath, [CLI, 'audit', '--netuid', '19'], { encoding: 'utf8' });
   } catch (err) {
     failedExit = err.status;
   }
   assert.equal(failedExit, 1);
 
-  const simOut = execFileSync('node', [CLI, 'sim', '--attack', 'weight-copy', '--liquid-alpha', 'on', '--json'], { encoding: 'utf8' });
+  const simOut = execFileSync(process.execPath, [CLI, 'sim', '--attack', 'weight-copy', '--liquid-alpha', 'on', '--json'], { encoding: 'utf8' });
   const simJson = JSON.parse(simOut);
   assert.equal(simJson.verdict, 'MITIGATED');
 });
